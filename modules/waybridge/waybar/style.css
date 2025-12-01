@@ -1,0 +1,35 @@
+/* Import generated colors */
+@import "colors.css";
+
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "Sans";
+    font-size: 13px;
+    min-height: 0;
+}
+
+window#waybar {
+    background: @background;
+    color: @on_background;
+    /* Transparent background with blur usually handled by layerrule in Hyprland */
+}
+
+#workspaces button {
+    padding: 0 5px;
+    color: @on_surface;
+}
+
+#workspaces button.active {
+    color: @primary;
+    background-color: @surface;
+    border-radius: 10px;
+}
+
+#clock, #battery, #pulseaudio, #network, #tray {
+    padding: 0 10px;
+    margin: 0 4px;
+    color: @on_surface;
+    background-color: @surface;
+    border-radius: 10px;
+}
