@@ -1,0 +1,12 @@
+/* -----------------------------------------------------
+ * MATUGEN ROFI COLORS
+ * ----------------------------------------------------- */
+* {
+    background: #111318;
+    on-background: #e1e2e9;
+    surface: #111318;
+    primary: #a3c9ff;
+    on-primary: #00315d;
+    secondary: #b3c8e9;
+    error: #ffb4ab;
+}
