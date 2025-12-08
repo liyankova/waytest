@@ -1,37 +1,37 @@
 #!/bin/bash
-# Path: ~/.config/waybridge/scripts/wallpaper_selector.sh
-# Description: Select wallpaper with thumbnails using Rofi
 
-# Configs
-WALL_DIR="$HOME/Pictures/wallpapers"
-ROFI_CONFIG="$HOME/.config/waybridge/rofi/config.rasi"
-SCRIPTS_DIR="$HOME/.config/waybridge/scripts"
+WALLPAPER_DIR="$HOME/Pictures/wallpapers/hololive"
+SCRIPT_APPLY="$HOME/.config/waybridge/scripts/theme_apply.sh"
 
-# Check directory
-if [ ! -d "$WALL_DIR" ]; then
-    notify-send "Error" "Wallpaper directory not found."
+# Safety check
+if [ ! -d "$WALLPAPER_DIR" ]; then
+    notify-send "Error" "Wallpaper directory not found"
     exit 1
 fi
 
-# Generate List for Rofi with Icons
-# Format: "Filename\0icon\x1fAbsolutePath"
-# We pipe this list directly into rofi
-SELECTED=$( find "$WALL_DIR" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) | while read -r img; do
-    echo -en "$(basename "$img")\0icon\x1f$img\n"
-done | rofi -dmenu \
-    -i \
-    -show-icons \
-    -p "Wallpaper" \
-    -conf "$ROFI_CONFIG" \
-    -theme-str 'window {width: 800px;} listview {lines: 6; columns: 4; fixed-height: false;} element {orientation: vertical; padding: 10px;} element-icon {size: 120px;} element-text {horizontal-align: 0.5;}' )
+# Generate list for Rofi with icons
+# Format: filename\0icon\x1ffull_path
+list_wallpapers() {
+    find "$WALLPAPER_DIR" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) | sort | while read -r file; do
+        filename=$(basename "$file")
+        echo -en "$filename\0icon\x1f$file\n"
+    done
+}
 
-# Execution Logic
-if [ ! -z "$SELECTED" ]; then
-    FULL_PATH="$WALL_DIR/$SELECTED"
-    
-    # Notify User
-    notify-send "Wallpaper" "Applying: $SELECTED" -i "$FULL_PATH"
-    
-    # Apply using master switcher (Defaulting to fidelity scheme)
-    "$SCRIPTS_DIR/theme_switcher.sh" matugen "$FULL_PATH" scheme-fidelity
+# Show Rofi
+# -show-icons: force icon display
+# -dmenu: read from stdin
+SELECTED=$(list_wallpapers | rofi -dmenu -i -p "Wallpaper" -show-icons)
+
+# Check selection
+if [ -z "$SELECTED" ]; then
+    exit 0
+fi
+
+FULL_PATH="$WALLPAPER_DIR/$SELECTED"
+
+if [ -x "$SCRIPT_APPLY" ]; then
+    "$SCRIPT_APPLY" "$FULL_PATH"
+else
+    notify-send "Error" "Apply script not found or not executable"
 fi
